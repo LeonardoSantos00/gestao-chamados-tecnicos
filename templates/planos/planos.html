@@ -1,0 +1,62 @@
+{% extends 'base.html' %}
+
+{% block title %}Planos - Gestão de Chamados{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1 class="h3 mb-0">Planos de Internet</h1>
+    <a href="{% url 'chamados:criar_plano' %}" class="btn btn-primary">
+        + Novo Plano
+    </a>
+</div>
+
+<div class="card shadow-sm">
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-dark">
+                    <tr>
+                        <th>Nome</th>
+                        <th>Download</th>
+                        <th>Upload</th>
+                        <th>Preço Mensal</th>
+                        <th>Status</th>
+                        <th class="text-end">Ações</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for plano in planos %}
+                    <tr>
+                        <td class="fw-semibold">{{ plano.nome }}</td>
+                        <td>{{ plano.velocidade_download }} Mbps</td>
+                        <td>{{ plano.velocidade_upload }} Mbps</td>
+                        <td>R$ {{ plano.preco_mensal|floatformat:2 }}</td>
+                        <td>
+                            {% if plano.ativo %}
+                            <span class="badge bg-success">Ativo</span>
+                            {% else %}
+                            <span class="badge bg-secondary">Inativo</span>
+                            {% endif %}
+                        </td>
+                        <td class="text-end">
+                            <a href="{% url 'chamados:detalhar_plano' plano.id %}"
+                                class="btn btn-sm btn-outline-info">Detalhes</a>
+                            <a href="{% url 'chamados:editar_plano' plano.id %}"
+                                class="btn btn-sm btn-outline-warning">Editar</a>
+                            <a href="{% url 'chamados:excluir_plano' plano.id %}"
+                                class="btn btn-sm btn-outline-danger">Excluir</a>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="6" class="text-center py-4 text-muted">
+                            Nenhum plano cadastrado até o momento.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}
