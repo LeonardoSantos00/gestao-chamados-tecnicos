@@ -18,6 +18,10 @@ urlpatterns = [
 
     # Módulo 1: Planos
     path('planos/', views_planos.ver_planos, name='planos'),
+    path('planos/novo/', views_planos.criar_plano, name='criar_plano'),
+    path('planos/<int:id>/', views_planos.detalhar_plano, name='detalhar_plano'),
+    path('planos/<int:id>/editar/', views_planos.editar_plano, name='editar_plano'),
+    path('planos/<int:id>/excluir/', views_planos.excluir_plano, name='excluir_plano'),
     # path('planos/', views_planos.plano_list, name='plano_list'), 
 
     # Módulo 2: Clientes
