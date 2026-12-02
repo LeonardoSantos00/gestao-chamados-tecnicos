@@ -1,0 +1,70 @@
+
+{% extends 'base.html' %}
+
+{% block title %}Detalhes do Equipamento - Gestão de Chamados{% endblock %}
+
+{% block content %}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1 class="h3 mb-0">Detalhes do Equipamento</h1>
+
+    <a href="{% url 'chamados:equipamento_list' %}" class="btn btn-outline-secondary">
+        Voltar para listagem
+    </a>
+</div>
+
+<div class="card shadow-sm">
+    <div class="card-header bg-dark text-white">
+        <h2 class="h5 mb-0">{{ equipamento.tipo }} - {{ equipamento.modelo }}</h2>
+    </div>
+
+    <div class="card-body">
+
+        <div class="row">
+
+            <div class="col-md-6 mb-3">
+                <strong>Tipo:</strong>
+                <p>{{ equipamento.tipo }}</p>
+            </div>
+
+            <div class="col-md-6 mb-3">
+                <strong>Marca:</strong>
+                <p>{{ equipamento.marca }}</p>
+            </div>
+
+            <div class="col-md-6 mb-3">
+                <strong>Modelo:</strong>
+                <p>{{ equipamento.modelo }}</p>
+            </div>
+
+            <div class="col-md-6 mb-3">
+                <strong>Endereço MAC:</strong>
+                <p>{{ equipamento.mac }}</p>
+            </div>
+
+            <div class="col-md-6 mb-3">
+                <strong>Número de Série:</strong>
+                <p>{{ equipamento.num_serie }}</p>
+            </div>
+
+            <div class="col-md-6 mb-3">
+                <strong>Status:</strong>
+                <p>{{ equipamento.get_status_display }}</p>
+            </div>
+
+            <div class="col-md-6 mb-3">
+                <strong>Cliente associado:</strong>
+
+                {% if equipamento.cliente %}
+                    <p>{{ equipamento.cliente.nome }}</p>
+                {% else %}
+                    <p class="text-muted">Nenhum cliente associado.</p>
+                {% endif %}
+            </div>
+
+        </div>
+
+    </div>
+</div>
+
+{% endblock %}
