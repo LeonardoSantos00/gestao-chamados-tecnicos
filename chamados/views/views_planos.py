@@ -8,7 +8,24 @@ from chamados.models import Plano
 
 def ver_planos(request):
     planos = Plano.objects.all()
-    return render(request, "planos/planos.html", {"planos": planos})
+
+    busca = request.GET.get("busca", "").strip()
+    status = request.GET.get("status", "")
+
+    if busca:
+        planos = planos.filter(nome__icontains=busca)
+
+    if status == "ativo":
+        planos = planos.filter(ativo=True)
+    elif status == "inativo":
+        planos = planos.filter(ativo=False)
+
+    context = {
+        "planos": planos,
+        "busca": busca,
+        "status": status,
+    }
+    return render(request, "planos/planos.html", context)
 
 
 def detalhar_plano(request, id):
