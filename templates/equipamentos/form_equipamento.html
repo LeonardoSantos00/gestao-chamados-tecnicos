@@ -1,12 +1,24 @@
 
 {% extends 'base.html' %}
 
-{% block title %}Novo Equipamento - Gestão de Chamados{% endblock %}
+{% block title %}
+    {% if form.instance.pk %}
+        Editar Equipamento - Gestão de Chamados
+    {% else %}
+        Novo Equipamento - Gestão de Chamados
+    {% endif %}
+{% endblock %}
 
 {% block content %}
 
 <div class="d-flex justify-content-between align-items-center mb-4">
-    <h1 class="h3 mb-0">Cadastrar Equipamento</h1>
+    <h1 class="h3 mb-0">
+        {% if form.instance.pk %}
+            Editar Equipamento
+        {% else %}
+            Cadastrar Equipamento
+        {% endif %}
+    </h1>
 </div>
 
 <div class="card shadow-sm">
@@ -48,7 +60,11 @@
 
             <div class="d-flex gap-2">
                 <button type="submit" class="btn btn-primary">
-                    Cadastrar Equipamento
+                    {% if form.instance.pk %}
+                        Salvar Alterações
+                    {% else %}
+                        Cadastrar Equipamento
+                    {% endif %}
                 </button>
 
                 <a href="{% url 'chamados:equipamento_list' %}" class="btn btn-outline-secondary">
