@@ -47,10 +47,22 @@
                             {% endif %}
                         </td>
                         <td>
-                            <a href="{% url 'chamados:tecnico_detail' tecnico.id %}"
-                               class="btn btn-sm btn-outline-primary">
-                                Visualizar
-                            </a>
+                            <div class="d-flex gap-2">
+                                <a href="{% url 'chamados:tecnico_detail' tecnico.id %}"
+                                   class="btn btn-sm btn-outline-primary">
+                                    Visualizar
+                                </a>
+
+                                <a href="{% url 'chamados:tecnico_update' tecnico.id %}"
+                                   class="btn btn-sm btn-outline-warning">
+                                    Editar
+                                </a>
+
+                                <a href="{% url 'chamados:tecnico_delete' tecnico.id %}"
+                                   class="btn btn-sm btn-outline-danger">
+                                    Excluir
+                                </a>
+                            </div>
                         </td>
                     </tr>
 

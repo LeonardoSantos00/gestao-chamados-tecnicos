@@ -2,11 +2,15 @@
 from decimal import Decimal
 
 from django.contrib.auth.models import User
+from django.contrib.messages import get_messages
 from django.test import TestCase
 from django.urls import reverse
 
 from chamados.forms.forms_equipamentos import EquipamentoForm
-from chamados.forms.forms_tecnicos import UsuarioTecnicoForm
+from chamados.forms.forms_tecnicos import (
+    UsuarioTecnicoForm,
+    UsuarioTecnicoUpdateForm,
+)
 from chamados.models import (
     Chamado,
     Cliente,
@@ -381,6 +385,429 @@ class TecnicoViewTests(TestCase):
         response = self.client.get(
             reverse(
                 'chamados:tecnico_detail',
+                kwargs={'id': 9999},
+            )
+        )
+
+        self.assertEqual(response.status_code, 404)
+
+
+class TecnicoUpdateViewTests(TestCase):
+    """
+    Testa o funcionamento da edição dos dados de um técnico.
+
+    Verifica a atualização da conta de acesso e do perfil profissional,
+    além de garantir que dados inválidos não alterem os registros.
+    """
+
+    def setUp(self):
+        """
+        Cria um usuário e um técnico para serem utilizados
+        nos testes de edição.
+        """
+
+        self.usuario = User.objects.create_user(
+            username='tecnico_original',
+            password='SenhaSegura!2026',
+            first_name='Carlos',
+            last_name='Silva',
+            email='carlos@example.com',
+        )
+
+        self.tecnico = Tecnico.objects.create(
+            usuario=self.usuario,
+            matricula='TEC-010',
+            telefone='77999999999',
+            especialidade='Instalação de fibra óptica',
+            ativo=True,
+        )
+
+    def dados_edicao(self, **kwargs):
+        """
+        Monta os dados enviados aos formulários de edição.
+
+        Permite substituir valores específicos para testar
+        diferentes situações de validação.
+        """
+
+        dados = {
+            'username': 'tecnico_atualizado',
+            'first_name': 'Joao',
+            'last_name': 'Santos',
+            'email': 'joao@example.com',
+            'matricula': 'TEC-011',
+            'telefone': '77988888888',
+            'especialidade': 'Manutenção de redes',
+            'ativo': 'on',
+        }
+
+        dados.update(kwargs)
+
+        return dados
+
+    def test_acessar_edicao_tecnico(self):
+        """
+        Verifica se a página de edição apresenta os dados
+        atuais da conta e do perfil profissional.
+        """
+
+        response = self.client.get(
+            reverse(
+                'chamados:tecnico_update',
+                kwargs={'id': self.tecnico.id},
+            )
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertTemplateUsed(
+            response,
+            'tecnicos/form_tecnico.html',
+        )
+
+        self.assertTrue(response.context['edicao'])
+
+        self.assertEqual(
+            response.context['usuario_form'].instance,
+            self.usuario,
+        )
+
+        self.assertEqual(
+            response.context['tecnico_form'].instance,
+            self.tecnico,
+        )
+
+        self.assertContains(response, 'Editar Técnico')
+
+    def test_editar_tecnico_com_dados_validos(self):
+        """
+        Verifica se os dados da conta e do perfil profissional
+        são atualizados corretamente.
+        """
+
+        senha_original = self.usuario.password
+
+        response = self.client.post(
+            reverse(
+                'chamados:tecnico_update',
+                kwargs={'id': self.tecnico.id},
+            ),
+            data=self.dados_edicao(),
+        )
+
+        self.assertRedirects(
+            response,
+            reverse('chamados:tecnico_list'),
+        )
+
+        self.usuario.refresh_from_db()
+        self.tecnico.refresh_from_db()
+
+        # Verifica se os dados da conta foram atualizados.
+        self.assertEqual(self.usuario.username, 'tecnico_atualizado')
+        self.assertEqual(self.usuario.first_name, 'Joao')
+        self.assertEqual(self.usuario.last_name, 'Santos')
+        self.assertEqual(self.usuario.email, 'joao@example.com')
+
+        # Verifica se os dados profissionais foram atualizados.
+        self.assertEqual(self.tecnico.matricula, 'TEC-011')
+        self.assertEqual(self.tecnico.telefone, '77988888888')
+        self.assertEqual(
+            self.tecnico.especialidade,
+            'Manutenção de redes',
+        )
+
+        # Confirma que a senha original não foi modificada.
+        self.assertEqual(self.usuario.password, senha_original)
+        self.assertTrue(self.usuario.check_password('SenhaSegura!2026'))
+
+        # Confirma que a edição não criou outro usuário ou técnico.
+        self.assertEqual(User.objects.count(), 1)
+        self.assertEqual(Tecnico.objects.count(), 1)
+
+    def test_editar_tecnico_com_usuario_duplicado(self):
+        """
+        Um nome de usuário já utilizado deve impedir
+        a atualização dos dados.
+        """
+
+        User.objects.create_user(
+            username='usuario_ocupado',
+            password='OutraSenha!2026',
+        )
+
+        response = self.client.post(
+            reverse(
+                'chamados:tecnico_update',
+                kwargs={'id': self.tecnico.id},
+            ),
+            data=self.dados_edicao(
+                username='usuario_ocupado',
+            ),
+        )
+
+        self.assertEqual(response.status_code, 200)
+
+        self.assertIn(
+            'username',
+            response.context['usuario_form'].errors,
+        )
+
+        self.usuario.refresh_from_db()
+        self.tecnico.refresh_from_db()
+
+        # Confirma que os dados originais foram preservados.
+        self.assertEqual(self.usuario.username, 'tecnico_original')
+        self.assertEqual(self.tecnico.matricula, 'TEC-010')
+
+    def test_editar_tecnico_com_matricula_duplicada(self):
+        """
+        Uma matrícula já cadastrada deve impedir a atualização
+        tanto do perfil profissional quanto da conta de acesso.
+        """
+
+        outro_usuario = User.objects.create_user(
+            username='outro_tecnico',
+            password='OutraSenha!2026',
+        )
+
+        Tecnico.objects.create(
+            usuario=outro_usuario,
+            matricula='TEC-020',
+            telefone='77977777777',
+            especialidade='Manutenção',
+            ativo=True,
+        )
+
+        response = self.client.post(
+            reverse(
+                'chamados:tecnico_update',
+                kwargs={'id': self.tecnico.id},
+            ),
+            data=self.dados_edicao(
+                matricula='TEC-020',
+            ),
+        )
+
+        self.assertEqual(response.status_code, 200)
+
+        self.assertIn(
+            'matricula',
+            response.context['tecnico_form'].errors,
+        )
+
+        self.usuario.refresh_from_db()
+        self.tecnico.refresh_from_db()
+
+        # Confirma que nenhuma das duas partes foi atualizada.
+        self.assertEqual(self.usuario.username, 'tecnico_original')
+        self.assertEqual(self.tecnico.matricula, 'TEC-010')
+
+    def test_editar_tecnico_inexistente(self):
+        """
+        A tentativa de editar um técnico inexistente deve retornar 404.
+        """
+
+        response = self.client.get(
+            reverse(
+                'chamados:tecnico_update',
+                kwargs={'id': 9999},
+            )
+        )
+
+        self.assertEqual(response.status_code, 404)
+
+
+class TecnicoDeleteViewTests(TestCase):
+    """
+    Testa o funcionamento da exclusão de técnicos.
+
+    Verifica se a confirmação é apresentada corretamente,
+    se a exclusão remove a conta e o perfil profissional
+    e se técnicos associados a chamados não podem ser excluídos.
+    """
+
+    def setUp(self):
+        """
+        Prepara um usuário e um técnico para os testes de exclusão.
+        """
+
+        self.usuario = User.objects.create_user(
+            username='tecnico_exclusao',
+            password='SenhaSegura!2026',
+            first_name='Carlos',
+            last_name='Silva',
+            email='carlos@example.com',
+        )
+
+        self.tecnico = Tecnico.objects.create(
+            usuario=self.usuario,
+            matricula='TEC-030',
+            telefone='77999999999',
+            especialidade='Instalação de fibra óptica',
+            ativo=True,
+        )
+
+    def criar_chamado_com_tecnico(self):
+        """
+        Cria um chamado associado ao técnico para testar
+        a proteção contra exclusão de registros com histórico.
+        """
+
+        plano = Plano.objects.create(
+            nome='Plano de Teste',
+            velocidade_download=500,
+            velocidade_upload=250,
+            preco_mensal=Decimal('99.90'),
+            ativo=True,
+        )
+
+        cliente = Cliente.objects.create(
+            nome='Cliente de Teste',
+            cpf='123.456.789-00',
+            email='cliente.teste@example.com',
+            telefone='77988888888',
+            endereco='Rua de Teste, 100',
+            bairro='Centro',
+            cidade='Guanambi',
+            plano=plano,
+        )
+
+        chamado = Chamado.objects.create(
+            protocolo='CHAMADO-TEC-001',
+            cliente=cliente,
+            tipo_problema='Falha na conexão',
+            prioridade='ALTA',
+            descricao='Chamado utilizado para testar a exclusão de técnicos.',
+        )
+
+        # Associa o técnico ao chamado.
+        chamado.tecnicos.add(self.tecnico)
+
+        return chamado
+
+    def test_acessar_confirmacao_exclusao_tecnico(self):
+        """
+        Verifica se a página de confirmação é exibida
+        sem excluir o técnico ou sua conta de usuário.
+        """
+
+        url = reverse(
+            'chamados:tecnico_delete',
+            kwargs={'id': self.tecnico.id},
+        )
+
+        response = self.client.get(url)
+
+        self.assertEqual(response.status_code, 200)
+
+        self.assertTemplateUsed(
+            response,
+            'tecnicos/confirmar_exclusao_tecnico.html',
+        )
+
+        self.assertContains(response, 'Carlos')
+        self.assertContains(response, 'TEC-030')
+        self.assertContains(response, 'Confirmar Exclusão')
+
+        # Confirma que o acesso à página não excluiu os registros.
+        self.assertTrue(
+            Tecnico.objects.filter(pk=self.tecnico.pk).exists()
+        )
+
+        self.assertTrue(
+            User.objects.filter(pk=self.usuario.pk).exists()
+        )
+
+    def test_excluir_tecnico_sem_chamados(self):
+        """
+        Verifica se a exclusão remove corretamente
+        o perfil profissional e a conta de usuário.
+        """
+
+        url = reverse(
+            'chamados:tecnico_delete',
+            kwargs={'id': self.tecnico.id},
+        )
+
+        response = self.client.post(url)
+
+        self.assertRedirects(
+            response,
+            reverse('chamados:tecnico_list'),
+        )
+
+        # Confirma que o perfil profissional foi removido.
+        self.assertFalse(
+            Tecnico.objects.filter(pk=self.tecnico.pk).exists()
+        )
+
+        # Confirma que a conta de usuário também foi removida.
+        self.assertFalse(
+            User.objects.filter(pk=self.usuario.pk).exists()
+        )
+
+    def test_bloquear_exclusao_tecnico_com_chamados(self):
+        """
+        Verifica se o sistema impede a exclusão de um técnico
+        que possui chamados associados, preservando o histórico.
+        """
+
+        chamado = self.criar_chamado_com_tecnico()
+
+        url = reverse(
+            'chamados:tecnico_delete',
+            kwargs={'id': self.tecnico.id},
+        )
+
+        response = self.client.post(url)
+
+        self.assertRedirects(
+            response,
+            reverse(
+                'chamados:tecnico_detail',
+                kwargs={'id': self.tecnico.id},
+            ),
+        )
+
+        # Confirma que o perfil profissional foi preservado.
+        self.assertTrue(
+            Tecnico.objects.filter(pk=self.tecnico.pk).exists()
+        )
+
+        # Confirma que a conta de usuário foi preservada.
+        self.assertTrue(
+            User.objects.filter(pk=self.usuario.pk).exists()
+        )
+
+        # Confirma que o chamado continua cadastrado.
+        self.assertTrue(
+            Chamado.objects.filter(pk=chamado.pk).exists()
+        )
+
+        # Confirma que o relacionamento entre técnico e chamado foi preservado.
+        self.assertTrue(
+            chamado.tecnicos.filter(pk=self.tecnico.pk).exists()
+        )
+
+        # Confirma que a mensagem de bloqueio foi registrada.
+        mensagens = list(get_messages(response.wsgi_request))
+
+        self.assertTrue(
+            any(
+                'Não é possível excluir este técnico' in str(mensagem)
+                for mensagem in mensagens
+            )
+        )
+
+    def test_excluir_tecnico_inexistente(self):
+        """
+        Verifica se a tentativa de acessar a exclusão
+        de um técnico inexistente retorna erro 404.
+        """
+
+        response = self.client.get(
+            reverse(
+                'chamados:tecnico_delete',
                 kwargs={'id': 9999},
             )
         )

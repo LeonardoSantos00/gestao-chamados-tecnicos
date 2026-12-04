@@ -74,6 +74,54 @@ class UsuarioTecnicoForm(UserCreationForm):
         })
 
 
+class UsuarioTecnicoUpdateForm(forms.ModelForm):
+    """
+    Formulário responsável pela edição dos dados da conta
+    de acesso de um técnico.
+
+    Não inclui campos de senha, pois a alteração dos dados
+    cadastrais não deve exigir a criação de uma nova senha.
+    """
+
+    class Meta:
+        model = User
+        fields = (
+            'username',
+            'first_name',
+            'last_name',
+            'email',
+        )
+
+        labels = {
+            'username': 'Nome de usuário',
+            'first_name': 'Primeiro nome',
+            'last_name': 'Sobrenome',
+            'email': 'E-mail',
+        }
+
+        widgets = {
+            'username': forms.TextInput(attrs={
+                'class': 'form-control',
+                'placeholder': 'Informe o nome de usuário',
+            }),
+
+            'first_name': forms.TextInput(attrs={
+                'class': 'form-control',
+                'placeholder': 'Informe o primeiro nome',
+            }),
+
+            'last_name': forms.TextInput(attrs={
+                'class': 'form-control',
+                'placeholder': 'Informe o sobrenome',
+            }),
+
+            'email': forms.EmailInput(attrs={
+                'class': 'form-control',
+                'placeholder': 'Informe o e-mail',
+            }),
+        }
+
+
 class TecnicoForm(forms.ModelForm):
     """
     Formulário responsável pelo preenchimento dos dados profissionais
