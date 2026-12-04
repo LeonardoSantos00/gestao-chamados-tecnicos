@@ -1,0 +1,70 @@
+
+{% extends 'base.html' %}
+
+{% block title %}Técnicos - Gestão de Chamados{% endblock %}
+
+{% block content %}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1 class="h3 mb-0">Técnicos</h1>
+
+    <a href="{% url 'chamados:tecnico_create' %}" class="btn btn-primary">
+        Novo Técnico
+    </a>
+</div>
+
+<div class="card shadow-sm">
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-dark">
+                    <tr>
+                        <th>Nome</th>
+                        <th>Usuário</th>
+                        <th>Matrícula</th>
+                        <th>Telefone</th>
+                        <th>Especialidade</th>
+                        <th>Status</th>
+                        <th>Ações</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for tecnico in tecnicos %}
+                    <tr>
+                        <td>
+                            {{ tecnico.usuario.get_full_name|default:tecnico.usuario.username }}
+                        </td>
+                        <td>{{ tecnico.usuario.username }}</td>
+                        <td>{{ tecnico.matricula }}</td>
+                        <td>{{ tecnico.telefone }}</td>
+                        <td>{{ tecnico.especialidade }}</td>
+                        <td>
+                            {% if tecnico.ativo %}
+                                <span class="badge text-bg-success">Ativo</span>
+                            {% else %}
+                                <span class="badge text-bg-secondary">Inativo</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <a href="{% url 'chamados:tecnico_detail' tecnico.id %}"
+                               class="btn btn-sm btn-outline-primary">
+                                Visualizar
+                            </a>
+                        </td>
+                    </tr>
+
+                    {% empty %}
+                    <tr>
+                        <td colspan="7" class="text-center py-4 text-muted">
+                            Nenhum técnico cadastrado até o momento.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
