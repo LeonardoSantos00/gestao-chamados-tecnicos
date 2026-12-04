@@ -1,0 +1,44 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ plano.nome }} - Gestão de Chamados{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card shadow-sm">
+            <div class="card-header bg-dark text-white d-flex justify-content-between align-items-center">
+                <h2 class="h5 mb-0">Detalhes do Plano</h2>
+                {% if plano.ativo %}
+                <span class="badge bg-success">Ativo</span>
+                {% else %}
+                <span class="badge bg-secondary">Inativo</span>
+                {% endif %}
+            </div>
+            <div class="card-body">
+                <h3 class="h4 mb-4">{{ plano.nome }}</h3>
+
+                <dl class="row mb-0">
+                    <dt class="col-sm-4 text-muted">Velocidade de Download</dt>
+                    <dd class="col-sm-8">{{ plano.velocidade_download }} Mbps</dd>
+
+                    <dt class="col-sm-4 text-muted">Velocidade de Upload</dt>
+                    <dd class="col-sm-8">{{ plano.velocidade_upload }} Mbps</dd>
+
+                    <dt class="col-sm-4 text-muted">Preço Mensal</dt>
+                    <dd class="col-sm-8 fw-bold text-success">R$ {{ plano.preco_mensal|floatformat:2 }}</dd>
+
+                    <dt class="col-sm-4 text-muted">Clientes Vinculados</dt>
+                    <dd class="col-sm-8">{{ plano.clientes.count }}</dd>
+                </dl>
+            </div>
+            <div class="card-footer bg-white d-flex justify-content-between">
+                <a href="{% url 'chamados:planos' %}" class="btn btn-outline-secondary">Voltar</a>
+                <div>
+                    <a href="{% url 'chamados:editar_plano' plano.id %}" class="btn btn-warning">Editar</a>
+                    <a href="{% url 'chamados:excluir_plano' plano.id %}" class="btn btn-danger">Excluir</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

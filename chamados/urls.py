@@ -28,9 +28,8 @@ urlpatterns = [
     # path('clientes/', views_clientes.cliente_list, name='cliente_list'),
 
     # Módulo 3: Equipamentos
-    path('equipamentos/', views_equipamentos.equipamento_list, name='equipamento_list'),
-    path('equipamentos/novo/', views_equipamentos.equipamento_create, name='equipamento_create'),
-    path('equipamentos/<int:id>/', views_equipamentos.equipamento_detail, name='equipamento_detail'),
+    # path('equipamentos/', views_equipamentos.equipamento_list, name='equipamento_list'),
+
     # Módulo 4: Tecnicos
     # path('tecnicos/', views_tecnicos.tecnico_list, name='tecnico_list'),
 
