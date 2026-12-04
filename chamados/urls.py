@@ -34,7 +34,9 @@ urlpatterns = [
     path('equipamentos/<int:id>/excluir/', views_equipamentos.equipamento_delete, name='equipamento_delete'),
     path('equipamentos/<int:id>/', views_equipamentos.equipamento_detail, name='equipamento_detail'),
     # Módulo 4: Tecnicos
-    # path('tecnicos/', views_tecnicos.tecnico_list, name='tecnico_list'),
+    path('tecnicos/', views_tecnicos.tecnico_list, name='tecnico_list'),
+    path('tecnicos/novo/', views_tecnicos.tecnico_create, name='tecnico_create'),
+    path('tecnicos/<int:id>/', views_tecnicos.tecnico_detail, name='tecnico_detail'),
 
     # Módulo 5: Chamados
     # path('chamados/', views_chamados.chamado_list, name='chamado_list'),

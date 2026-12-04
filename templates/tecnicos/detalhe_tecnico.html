@@ -1,0 +1,87 @@
+
+{% extends 'base.html' %}
+
+{% block title %}Detalhes do Técnico - Gestão de Chamados{% endblock %}
+
+{% block content %}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1 class="h3 mb-0">Detalhes do Técnico</h1>
+
+    <a href="{% url 'chamados:tecnico_list' %}" class="btn btn-outline-secondary">
+        Voltar para listagem
+    </a>
+</div>
+
+<div class="card shadow-sm">
+    <div class="card-header bg-dark text-white">
+        <h2 class="h5 mb-0">
+            {{ tecnico.usuario.get_full_name|default:tecnico.usuario.username }}
+        </h2>
+    </div>
+
+    <div class="card-body">
+
+        <h3 class="h5 mb-3">Dados de Acesso</h3>
+
+        <div class="row">
+
+            <div class="col-md-6 mb-3">
+                <strong>Primeiro nome:</strong>
+                <p>{{ tecnico.usuario.first_name|default:"Não informado" }}</p>
+            </div>
+
+            <div class="col-md-6 mb-3">
+                <strong>Sobrenome:</strong>
+                <p>{{ tecnico.usuario.last_name|default:"Não informado" }}</p>
+            </div>
+
+            <div class="col-md-6 mb-3">
+                <strong>Nome de usuário:</strong>
+                <p>{{ tecnico.usuario.username }}</p>
+            </div>
+
+            <div class="col-md-6 mb-3">
+                <strong>E-mail:</strong>
+                <p>{{ tecnico.usuario.email|default:"Não informado" }}</p>
+            </div>
+
+        </div>
+
+        <hr class="my-3">
+
+        <h3 class="h5 mb-3">Dados Profissionais</h3>
+
+        <div class="row">
+
+            <div class="col-md-6 mb-3">
+                <strong>Matrícula:</strong>
+                <p>{{ tecnico.matricula }}</p>
+            </div>
+
+            <div class="col-md-6 mb-3">
+                <strong>Telefone:</strong>
+                <p>{{ tecnico.telefone }}</p>
+            </div>
+
+            <div class="col-md-6 mb-3">
+                <strong>Especialidade:</strong>
+                <p>{{ tecnico.especialidade }}</p>
+            </div>
+
+            <div class="col-md-6 mb-3">
+                <strong>Status:</strong>
+
+                {% if tecnico.ativo %}
+                    <p><span class="badge text-bg-success">Ativo</span></p>
+                {% else %}
+                    <p><span class="badge text-bg-secondary">Inativo</span></p>
+                {% endif %}
+            </div>
+
+        </div>
+
+    </div>
+</div>
+
+{% endblock %}
