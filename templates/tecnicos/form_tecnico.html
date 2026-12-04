@@ -1,12 +1,24 @@
 
 {% extends 'base.html' %}
 
-{% block title %}Novo Técnico - Gestão de Chamados{% endblock %}
+{% block title %}
+    {% if edicao %}
+        Editar Técnico - Gestão de Chamados
+    {% else %}
+        Novo Técnico - Gestão de Chamados
+    {% endif %}
+{% endblock %}
 
 {% block content %}
 
 <div class="d-flex justify-content-between align-items-center mb-4">
-    <h1 class="h3 mb-0">Cadastrar Técnico</h1>
+    <h1 class="h3 mb-0">
+        {% if edicao %}
+            Editar Técnico
+        {% else %}
+            Cadastrar Técnico
+        {% endif %}
+    </h1>
 </div>
 
 <div class="card shadow-sm">
@@ -86,7 +98,11 @@
 
             <div class="d-flex gap-2 mt-4">
                 <button type="submit" class="btn btn-primary">
-                    Cadastrar Técnico
+                    {% if edicao %}
+                        Salvar Alterações
+                    {% else %}
+                        Cadastrar Técnico
+                    {% endif %}
                 </button>
 
                 <a href="{% url 'chamados:tecnico_list' %}"
