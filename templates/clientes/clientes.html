@@ -1,0 +1,99 @@
+{% extends 'base.html' %}
+
+{% block title %}Clientes - Gestão de Chamados{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1 class="h3 mb-0">Clientes</h1>
+    <a href="{% url 'chamados:criar_cliente' %}" class="btn btn-primary">
+        + Novo Cliente
+    </a>
+</div>
+
+<div class="card shadow-sm mb-4">
+    <div class="card-body">
+        <form method="get" class="row g-2 align-items-end">
+            <div class="col-md-5">
+                <label for="busca" class="form-label small text-muted mb-1">Buscar por nome, CPF ou e-mail</label>
+                <input
+                    type="text"
+                    id="busca"
+                    name="busca"
+                    value="{{ busca }}"
+                    class="form-control"
+                    placeholder="Ex: Maria, 123.456.789-00 ou maria@email.com"
+                >
+            </div>
+
+            <div class="col-md-4">
+                <label for="plano" class="form-label small text-muted mb-1">Filtrar por plano</label>
+                <select id="plano" name="plano" class="form-select">
+                    <option value="">Todos os planos</option>
+                    {% for plano in planos %}
+                        <option value="{{ plano.id }}" {% if plano.id|stringformat:"s" == plano_selecionado %}selected{% endif %}>
+                            {{ plano.nome }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="col-md-3 d-flex gap-2">
+                <button type="submit" class="btn btn-dark flex-grow-1">Filtrar</button>
+                {% if busca or plano_selecionado %}
+                    <a href="{% url 'chamados:clientes' %}" class="btn btn-outline-secondary">Limpar</a>
+                {% endif %}
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="card shadow-sm">
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-dark">
+                    <tr>
+                        <th>Cliente</th>
+                        <th>CPF</th>
+                        <th>Telefone</th>
+                        <th>Cidade</th>
+                        <th>Plano</th>
+                        <th class="text-end">Ações</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for cliente in clientes %}
+                    <tr>
+                        <td>
+                            <div class="fw-semibold">{{ cliente.nome }}</div>
+                            <div class="small text-muted">{{ cliente.email }}</div>
+                        </td>
+                        <td>{{ cliente.cpf }}</td>
+                        <td>{{ cliente.telefone }}</td>
+                        <td>{{ cliente.cidade }}</td>
+                        <td>
+                            <span class="badge bg-primary">{{ cliente.plano.nome }}</span>
+                        </td>
+                        <td class="text-end text-nowrap">
+                            <a href="{% url 'chamados:detalhar_cliente' cliente.id %}" class="btn btn-sm btn-outline-info">Detalhes</a>
+                            <a href="{% url 'chamados:editar_cliente' cliente.id %}" class="btn btn-sm btn-outline-warning">Editar</a>
+                            <a href="{% url 'chamados:excluir_cliente' cliente.id %}" class="btn btn-sm btn-outline-danger">Excluir</a>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="6" class="text-center py-4 text-muted">
+                            {% if busca or plano_selecionado %}
+                                Nenhum cliente encontrado para os filtros informados.
+                            {% else %}
+                                Nenhum cliente cadastrado até o momento.
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}
