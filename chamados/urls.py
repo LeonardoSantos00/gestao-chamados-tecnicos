@@ -25,7 +25,11 @@ urlpatterns = [
     # path('planos/', views_planos.plano_list, name='plano_list'), 
 
     # Módulo 2: Clientes
-    # path('clientes/', views_clientes.cliente_list, name='cliente_list'),
+    path('clientes/', views_clientes.ver_clientes, name='clientes'),
+    path('clientes/novo/', views_clientes.criar_cliente, name='criar_cliente'),
+    path('clientes/<int:id>/', views_clientes.detalhar_cliente, name='detalhar_cliente'),
+    path('clientes/<int:id>/editar/', views_clientes.editar_cliente, name='editar_cliente'),
+    path('clientes/<int:id>/excluir/', views_clientes.excluir_cliente, name='excluir_cliente'),
 
     # Módulo 3: Equipamentos
     path('equipamentos/', views_equipamentos.equipamento_list, name='equipamento_list'),
