@@ -36,6 +36,8 @@ urlpatterns = [
     # Módulo 4: Tecnicos
     path('tecnicos/', views_tecnicos.tecnico_list, name='tecnico_list'),
     path('tecnicos/novo/', views_tecnicos.tecnico_create, name='tecnico_create'),
+    path('tecnicos/<int:id>/editar/', views_tecnicos.tecnico_update, name='tecnico_update'),
+    path('tecnicos/<int:id>/excluir/', views_tecnicos.tecnico_delete, name='tecnico_delete'),
     path('tecnicos/<int:id>/', views_tecnicos.tecnico_detail, name='tecnico_detail'),
 
     # Módulo 5: Chamados
