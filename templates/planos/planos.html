@@ -10,6 +10,40 @@
     </a>
 </div>
 
+<div class="card shadow-sm mb-4">
+    <div class="card-body">
+        <form method="get" class="row g-2 align-items-end">
+            <div class="col-md-6">
+                <label for="busca" class="form-label small text-muted mb-1">Buscar por nome</label>
+                <input
+                    type="text"
+                    id="busca"
+                    name="busca"
+                    value="{{ busca }}"
+                    class="form-control"
+                    placeholder="Ex: Fibra 300 Mega"
+                >
+            </div>
+
+            <div class="col-md-3">
+                <label for="status" class="form-label small text-muted mb-1">Status</label>
+                <select id="status" name="status" class="form-select">
+                    <option value="">Todos</option>
+                    <option value="ativo" {% if status == 'ativo' %}selected{% endif %}>Ativos</option>
+                    <option value="inativo" {% if status == 'inativo' %}selected{% endif %}>Inativos</option>
+                </select>
+            </div>
+
+            <div class="col-md-3 d-flex gap-2">
+                <button type="submit" class="btn btn-dark flex-grow-1">Filtrar</button>
+                {% if busca or status %}
+                    <a href="{% url 'chamados:planos' %}" class="btn btn-outline-secondary">Limpar</a>
+                {% endif %}
+            </div>
+        </form>
+    </div>
+</div>
+
 <div class="card shadow-sm">
     <div class="card-body p-0">
         <div class="table-responsive">
@@ -33,24 +67,25 @@
                         <td>R$ {{ plano.preco_mensal|floatformat:2 }}</td>
                         <td>
                             {% if plano.ativo %}
-                            <span class="badge bg-success">Ativo</span>
+                                <span class="badge bg-success">Ativo</span>
                             {% else %}
-                            <span class="badge bg-secondary">Inativo</span>
+                                <span class="badge bg-secondary">Inativo</span>
                             {% endif %}
                         </td>
-                        <td class="text-end">
-                            <a href="{% url 'chamados:detalhar_plano' plano.id %}"
-                                class="btn btn-sm btn-outline-info">Detalhes</a>
-                            <a href="{% url 'chamados:editar_plano' plano.id %}"
-                                class="btn btn-sm btn-outline-warning">Editar</a>
-                            <a href="{% url 'chamados:excluir_plano' plano.id %}"
-                                class="btn btn-sm btn-outline-danger">Excluir</a>
+                        <td class="text-end text-nowrap">
+                            <a href="{% url 'chamados:detalhar_plano' plano.id %}" class="btn btn-sm btn-outline-info">Detalhes</a>
+                            <a href="{% url 'chamados:editar_plano' plano.id %}" class="btn btn-sm btn-outline-warning">Editar</a>
+                            <a href="{% url 'chamados:excluir_plano' plano.id %}" class="btn btn-sm btn-outline-danger">Excluir</a>
                         </td>
                     </tr>
                     {% empty %}
                     <tr>
                         <td colspan="6" class="text-center py-4 text-muted">
-                            Nenhum plano cadastrado até o momento.
+                            {% if busca or status %}
+                                Nenhum plano encontrado para os filtros informados.
+                            {% else %}
+                                Nenhum plano cadastrado até o momento.
+                            {% endif %}
                         </td>
                     </tr>
                     {% endfor %}
