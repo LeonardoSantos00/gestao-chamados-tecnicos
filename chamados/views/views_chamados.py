@@ -5,8 +5,37 @@ from django.contrib import messages
 from django.db.models import Q
 from django.utils import timezone
 
-from chamados.models import Chamado
+from chamados.models import Chamado, Cliente, Equipamento, Tecnico
 from chamados.forms.forms_chamados import ChamadoForm
+
+
+def home(request):
+    total_chamados = Chamado.objects.count()
+    chamados_abertos = Chamado.objects.filter(status='ABERTO').count()
+    chamados_andamento = Chamado.objects.filter(status='EM_ANDAMENTO').count()
+    chamados_concluidos = Chamado.objects.filter(status='CONCLUIDO').count()
+
+    total_clientes = Cliente.objects.count()
+    total_equipamentos = Equipamento.objects.count()
+    total_tecnicos = Tecnico.objects.filter(ativo=True).count()
+
+    ultimos_chamados = (
+        Chamado.objects
+        .select_related('cliente', 'equipamento')
+        .order_by('-data_abertura')[:5]
+    )
+
+    context = {
+        'total_chamados': total_chamados,
+        'chamados_abertos': chamados_abertos,
+        'chamados_andamento': chamados_andamento,
+        'chamados_concluidos': chamados_concluidos,
+        'total_clientes': total_clientes,
+        'total_equipamentos': total_equipamentos,
+        'total_tecnicos': total_tecnicos,
+        'ultimos_chamados': ultimos_chamados,
+    }
+    return render (request, 'home.html', context)
 
 
 def chamado_list(request):

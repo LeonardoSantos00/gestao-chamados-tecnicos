@@ -10,8 +10,9 @@ from .views import (
 app_name = 'chamados'
 
 urlpatterns = [
+    
     # Dashboard / Home
-    # path('', views_chamados.home, name='home'),
+    path('', views_chamados.home, name='home'),
 
     # Foi solicitado: a criação, leitura/listagem, atualização, exclusão (CRUD) e uma visão de detalhamento (detail view)
     # Pra padronizar e facilitar já adiantei um, o list, dos 5 módulos, só descomentar
