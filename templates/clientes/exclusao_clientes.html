@@ -1,0 +1,47 @@
+{% extends 'base.html' %}
+
+{% block title %}Excluir Cliente - Gestão de Chamados{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card border-danger shadow-sm">
+            <div class="card-header bg-danger text-white">
+                <h2 class="h5 mb-0">Confirmar Exclusão</h2>
+            </div>
+            <div class="card-body">
+                <p class="mb-2">
+                    Tem certeza que deseja excluir o cliente <strong>{{ cliente.nome }}</strong>?
+                </p>
+                <p class="text-muted small mb-3">
+                    CPF: {{ cliente.cpf }} — Plano: {{ cliente.plano.nome }}
+                </p>
+
+                {% with total_chamados=cliente.chamados.count total_equipamentos=cliente.equipamentos.count %}
+                    {% if total_chamados %}
+                        <div class="alert alert-warning small">
+                            <strong>Atenção:</strong> este cliente possui <strong>{{ total_chamados }}</strong>
+                            chamado(s) vinculado(s). Ao confirmar a exclusão, todos esses chamados também serão apagados permanentemente.
+                        </div>
+                    {% endif %}
+
+                    {% if total_equipamentos %}
+                        <div class="alert alert-info small">
+                            Este cliente possui <strong>{{ total_equipamentos }}</strong> equipamento(s) vinculado(s).
+                            Eles não serão apagados, apenas ficarão sem cliente atribuído.
+                        </div>
+                    {% endif %}
+                {% endwith %}
+
+                <form method="post" class="mt-4">
+                    {% csrf_token %}
+                    <div class="d-flex justify-content-between">
+                        <a href="{% url 'chamados:clientes' %}" class="btn btn-outline-secondary">Cancelar</a>
+                        <button type="submit" class="btn btn-danger">Sim, excluir cliente</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
