@@ -1,0 +1,139 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2 class="mb-1">Chamado #{{ chamado.protocolo }}</h2>
+        <span class="text-muted small">Aberto em {{ chamado.data_abertura|date:"d/m/Y H:i" }}</span>
+    </div>
+    <div class="d-flex gap-2">
+        <a href="{% url 'chamados:chamado_list' %}" class="btn btn-outline-secondary">
+            Voltar
+        </a>
+        <a href="{% url 'chamados:chamado_update' chamado.id %}" class="btn btn-primary">
+            Editar
+        </a>
+        <a href="{% url 'chamados:chamado_delete' chamado.id %}" class="btn btn-outline-danger">
+            Excluir
+        </a>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-8">
+        <div class="card border-0 shadow-sm mb-4">
+            <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+                <h5 class="mb-0 fw-bold">Detalhes do Atendimento</h5>
+                <div class="d-flex gap-2">
+                    <span class="badge bg-secondary-subtle text-secondary border border-secondary-subtle">
+                        Prioridade: {{ chamado.get_prioridade_display }}
+                    </span>
+                    <span class="badge bg-primary-subtle text-primary border border-primary-subtle">
+                        {{ chamado.get_status_display }}
+                    </span>
+                </div>
+            </div>
+            <div class="card-body">
+                <div class="mb-3">
+                    <h6 class="text-muted text-uppercase small fw-semibold mb-1">Tipo de Problema</h6>
+                    <p class="fs-5 fw-semibold mb-0">{{ chamado.tipo_problema }}</p>
+                </div>
+
+                <div class="mb-3">
+                    <h6 class="text-muted text-uppercase small fw-semibold mb-1">Descrição</h6>
+                    <p class="mb-0">{{ chamado.descricao|linebreaksbr }}</p>
+                </div>
+
+                <hr>
+
+                <div class="row text-muted small">
+                    <div class="col-sm-6">
+                        <strong>Data de Abertura:</strong> {{ chamado.data_abertura|date:"d/m/Y H:i" }}
+                    </div>
+                    <div class="col-sm-6">
+                        <strong>Data de Conclusão:</strong>
+                        {% if chamado.data_conclusao %}
+                            {{ chamado.data_conclusao|date:"d/m/Y H:i" }}
+                        {% else %}
+                            Em aberto
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-white py-3">
+                <h5 class="mb-0 fw-bold">Técnicos Responsáveis</h5>
+            </div>
+            <div class="card-body">
+                {% if chamado.tecnicos.all %}
+                    <div class="list-group list-group-flush">
+                        {% for tecnico in chamado.tecnicos.all %}
+                        <div class="list-group-item px-0 d-flex justify-content-between align-items-center">
+                            <div>
+                                <div class="fw-semibold">
+                                    {{ tecnico.usuario.get_full_name|default:tecnico.usuario.username }}
+                                </div>
+                                <div class="text-muted small">
+                                    Matrícula: {{ tecnico.matricula }} | {{ tecnico.especialidade }}
+                                </div>
+                            </div>
+                            <a href="{% url 'chamados:tecnico_detail' tecnico.id %}" class="btn btn-sm btn-outline-secondary">
+                                Ver Técnico
+                            </a>
+                        </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <p class="text-muted mb-0">Nenhum técnico atribuído a este chamado.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <div class="card border-0 shadow-sm mb-4">
+            <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+                <h5 class="mb-0 fw-bold">Cliente</h5>
+                <a href="{% url 'chamados:detalhar_cliente' chamado.cliente.id %}" class="btn btn-sm btn-outline-primary">
+                    Ver Cliente
+                </a>
+            </div>
+            <div class="card-body">
+                <p class="fw-semibold mb-1">{{ chamado.cliente.nome }}</p>
+                <p class="text-muted small mb-2">CPF: {{ chamado.cliente.cpf }}</p>
+                <p class="small mb-1"><strong>Telefone:</strong> {{ chamado.cliente.telefone }}</p>
+                <p class="small mb-1"><strong>E-mail:</strong> {{ chamado.cliente.email }}</p>
+                <p class="small mb-1">
+                    <strong>Endereço:</strong> {{ chamado.cliente.endereco }}, {{ chamado.cliente.bairro }} - {{ chamado.cliente.cidade }}
+                </p>
+                <p class="small mb-0"><strong>Plano:</strong> {{ chamado.cliente.plano.nome }}</p>
+            </div>
+        </div>
+
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+                <h5 class="mb-0 fw-bold">Equipamento</h5>
+                {% if chamado.equipamento %}
+                <a href="{% url 'chamados:equipamento_detail' chamado.equipamento.id %}" class="btn btn-sm btn-outline-info">
+                    Ver Equipamento
+                </a>
+                {% endif %}
+            </div>
+            <div class="card-body">
+                {% if chamado.equipamento %}
+                    <p class="fw-semibold mb-1">
+                        {{ chamado.equipamento.tipo }} {{ chamado.equipamento.marca }} {{ chamado.equipamento.modelo }}
+                    </p>
+                    <p class="small mb-1"><strong>MAC:</strong> {{ chamado.equipamento.mac }}</p>
+                    <p class="small mb-1"><strong>Nº de Série:</strong> {{ chamado.equipamento.num_serie }}</p>
+                    <p class="small mb-0"><strong>Status:</strong> {{ chamado.equipamento.get_status_display }}</p>
+                {% else %}
+                    <p class="text-muted mb-0">Nenhum equipamento vinculado a este chamado.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
