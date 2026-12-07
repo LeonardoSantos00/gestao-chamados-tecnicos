@@ -24,7 +24,7 @@ class Cliente (models.Model):
 
     nome = models.CharField(max_length=150)
     cpf = models.CharField(max_length=14, unique= True) #unique true cpf é único no sistema
-    email = models.EmailField (unique = True)
+    email = models.EmailField (unique = True, null=True, blank=True) #agora email não é mais obrigatório
     telefone = models.CharField(max_length=20)
     endereco = models.CharField(max_length=150)
     bairro = models.CharField(max_length=100)
@@ -104,7 +104,7 @@ class Chamado (models.Model):
             ('CANCELADO', 'Cancelado'),
         ]
     status = models.CharField(max_length=20, choices= STATUS_CHOICES, default='ABERTO')
-    descricao = models.TextField()
+    descricao = models.TextField(blank=True)#deixou de ser obrigatório
     data_abertura = models.DateTimeField(auto_now_add=True)
     data_conclusao = models.DateTimeField(null=True, blank= True)
     tecnicos = models.ManyToManyField(Tecnico,

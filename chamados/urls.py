@@ -1,5 +1,6 @@
 from django.urls import path
 from .views import (
+    views_auth,
     views_planos,
     views_clientes,
     views_equipamentos,
@@ -14,8 +15,9 @@ urlpatterns = [
     # Dashboard / Home
     path('', views_chamados.home, name='home'),
 
-    # Foi solicitado: a criação, leitura/listagem, atualização, exclusão (CRUD) e uma visão de detalhamento (detail view)
-    # Pra padronizar e facilitar já adiantei um, o list, dos 5 módulos, só descomentar
+    # Autenticação
+    path('login/', views_auth.login_view, name='login'),
+    path('logout/', views_auth.logout_view, name='logout'),
 
     # Módulo 1: Planos
     path('planos/', views_planos.ver_planos, name='planos'),

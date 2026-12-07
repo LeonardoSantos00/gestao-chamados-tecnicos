@@ -1,7 +1,7 @@
-
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib import messages
 from django.db import transaction
+from django.contrib.auth.decorators import login_required
 
 from chamados.models import Tecnico
 from chamados.forms.forms_tecnicos import (
@@ -11,6 +11,7 @@ from chamados.forms.forms_tecnicos import (
 )
 
 
+@login_required
 def tecnico_list(request):
     """
     Exibe a lista de técnicos cadastrados no sistema.
@@ -28,6 +29,7 @@ def tecnico_list(request):
     )
 
 
+@login_required
 def tecnico_create(request):
     """
     Responsável pelo cadastro de novos técnicos.
@@ -88,6 +90,7 @@ def tecnico_create(request):
     )
 
 
+@login_required
 def tecnico_update(request, id):
     """
     Responsável pela edição dos dados de um técnico existente.
@@ -164,6 +167,7 @@ def tecnico_update(request, id):
     )
 
 
+@login_required
 def tecnico_detail(request, id):
     """
     Exibe os detalhes de um técnico específico.
@@ -183,6 +187,8 @@ def tecnico_detail(request, id):
         {'tecnico': tecnico}
     )
 
+
+@login_required
 def tecnico_delete(request, id):
     """
     Responsável pela exclusão de um técnico.

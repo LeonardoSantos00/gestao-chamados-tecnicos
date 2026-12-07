@@ -1,11 +1,13 @@
 from django.contrib import messages
 from django.db.models import Q
 from django.shortcuts import get_object_or_404, redirect, render
+from django.contrib.auth.decorators import login_required
 
 from chamados.forms.forms_clientes import ClienteForm
 from chamados.models import Cliente, Plano
 
 
+@login_required
 def ver_clientes(request):
     clientes = Cliente.objects.select_related("plano").all()
 
@@ -31,6 +33,7 @@ def ver_clientes(request):
     return render(request, "clientes/clientes.html", context)
 
 
+@login_required
 def detalhar_cliente(request, id):
     cliente = get_object_or_404(
         Cliente.objects.select_related("plano"),
@@ -39,6 +42,7 @@ def detalhar_cliente(request, id):
     return render(request, "clientes/detalhar_cliente.html", {"cliente": cliente})
 
 
+@login_required
 def criar_cliente(request):
     if request.method == "POST":
         form = ClienteForm(request.POST)
@@ -56,6 +60,7 @@ def criar_cliente(request):
     )
 
 
+@login_required
 def editar_cliente(request, id):
     cliente = get_object_or_404(Cliente, pk=id)
 
@@ -75,6 +80,7 @@ def editar_cliente(request, id):
     )
 
 
+@login_required
 def excluir_cliente(request, id):
     cliente = get_object_or_404(Cliente, pk=id)
 

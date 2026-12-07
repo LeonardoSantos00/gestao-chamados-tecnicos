@@ -1,11 +1,12 @@
-
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib import messages
+from django.contrib.auth.decorators import login_required
 
 from chamados.models import Equipamento
 from chamados.forms.forms_equipamentos import EquipamentoForm
 
 
+@login_required
 def equipamento_list(request):
     """
     Exibe a lista de equipamentos cadastrados no sistema.
@@ -23,6 +24,7 @@ def equipamento_list(request):
     )
 
 
+@login_required
 def equipamento_create(request):
     """
     Responsável pelo cadastro de novos equipamentos.
@@ -60,6 +62,7 @@ def equipamento_create(request):
     )
 
 
+@login_required
 def equipamento_update(request, id):
     """
     Responsável pela edição dos dados de um equipamento existente.
@@ -102,6 +105,7 @@ def equipamento_update(request, id):
     )
 
 
+@login_required
 def equipamento_delete(request, id):
     """
     Responsável pela exclusão de um equipamento existente.
@@ -131,6 +135,7 @@ def equipamento_delete(request, id):
     )
 
 
+@login_required
 def equipamento_detail(request, id):
     """
     Exibe os detalhes de um equipamento específico.

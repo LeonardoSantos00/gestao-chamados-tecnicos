@@ -4,11 +4,13 @@ from django.shortcuts import render, get_object_or_404, redirect
 from django.contrib import messages
 from django.db.models import Q
 from django.utils import timezone
+from django.contrib.auth.decorators import login_required
 
 from chamados.models import Chamado, Cliente, Equipamento, Tecnico
 from chamados.forms.forms_chamados import ChamadoForm
 
 
+@login_required
 def home(request):
     total_chamados = Chamado.objects.count()
     chamados_abertos = Chamado.objects.filter(status='ABERTO').count()
@@ -38,6 +40,7 @@ def home(request):
     return render (request, 'home.html', context)
 
 
+@login_required
 def chamado_list(request):
     chamados = (
         Chamado.objects
@@ -74,6 +77,7 @@ def chamado_list(request):
     return render(request, 'chamados/chamado_list.html', context)
 
 
+@login_required
 def chamado_detail(request, id):
     chamado = get_object_or_404(
         Chamado.objects
@@ -88,6 +92,7 @@ def chamado_detail(request, id):
     return render(request, 'chamados/chamado_detail.html', context)
 
 
+@login_required
 def chamado_create(request):
     if request.method == 'POST':
         form = ChamadoForm(request.POST)
@@ -117,6 +122,8 @@ def chamado_create(request):
     return render(request, 'chamados/chamado_form.html', context)
     #vai ser usado o mesmo template pra criar e pra editar, evita duplicar HTML
 
+
+@login_required
 def chamado_update(request, id):
     chamado = get_object_or_404(Chamado, id=id)
 
@@ -147,6 +154,8 @@ def chamado_update(request, id):
     }
     return render (request, 'chamados/chamado_form.html', context)
 
+
+@login_required
 def chamado_delete(request, id):
     chamado = get_object_or_404(Chamado, id=id)
 
