@@ -38,3 +38,9 @@ class ClienteForm(forms.ModelForm):
             self.fields['plano'].queryset = Plano.objects.filter(ativo=True)
 
         self.fields['plano'].empty_label = "Selecione um plano..."
+
+    def clean_email(self):
+        email = self.cleaned_data.get('email')
+        if email:
+            return email.strip()
+        return None
