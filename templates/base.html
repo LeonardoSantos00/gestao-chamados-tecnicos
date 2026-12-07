@@ -26,9 +26,12 @@
                 <div class="d-flex text-white align-items-center">
                     {% if user.is_authenticated %}
                         <span class="me-3 small">Olá, {{ user.username }}</span>
-                        <a href="#" class="btn btn-outline-danger btn-sm">Sair</a>
+                        <form method="post" action="{% url 'chamados:logout' %}" class="m-0">
+                            <button type="submit" class="btn btn-outline-danger btn-sm">Sair</button>
+                            {% csrf_token %}
+                        </form>
                     {% else %}
-                        <a href="#" class="btn btn-outline-light btn-sm">Entrar</a>
+                        <a href="{% url 'chamados:login' %}" class="btn btn-outline-light btn-sm">Entrar</a>
                     {% endif %}
                 </div>
             </div>
