@@ -9,7 +9,11 @@
         + Novo Cliente
     </a>
 </div>
-
+<div id="resumo-clientes-react"
+    data-total-clientes="{{ clientes|length }}"
+    data-total-planos="{{ planos|length }}"
+    class="mb-4"
+></div>
 <div class="card shadow-sm mb-4">
     <div class="card-body">
         <form method="get" class="row g-2 align-items-end">
@@ -96,4 +100,103 @@
         </div>
     </div>
 </div>
+{% endblock %}
+{% block extra_js %}
+<script src="https://unpkg.com/react@18/umd/react.production.min.js" crossorigin></script>
+<script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js" crossorigin></script>
+<script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+<script type="text/babel">
+    const { useState, useEffect } = React;
+
+    function ContadorAnimado({ valorFinal, duracao = 700 }) {
+        const [valorAtual, setValorAtual] = useState(0);
+
+        useEffect(() => {
+            let inicio = null;
+            let frameId = null;
+
+            const animar = (tempoAtual) => {
+                if (!inicio) inicio = tempoAtual;
+                const progresso = Math.min((tempoAtual - inicio) / duracao, 1);
+                const suavizado = 1 - Math.pow(1 - progresso, 3);
+
+                setValorAtual(Math.round(suavizado * valorFinal));
+
+                if (progresso < 1) {
+                    frameId = requestAnimationFrame(animar);
+                }
+            };
+
+            frameId = requestAnimationFrame(animar);
+            return () => cancelAnimationFrame(frameId);
+        }, [valorFinal, duracao]);
+
+        return <span>{valorAtual}</span>;
+    }
+
+    function CardResumo({ titulo, valor, corBorda, legenda }) {
+        const [hover, setHover] = useState(false);
+
+        const estiloCard = {
+            transform: hover ? 'translateY(-4px)' : 'translateY(0)',
+            transition: 'transform 0.2s ease, box-shadow 0.2s ease',
+            cursor: 'default',
+        };
+
+        return (
+            <div className="col-md-6">
+                <div
+                    className={`card shadow-sm border-start border-4 ${corBorda}`}
+                    style={estiloCard}
+                    onMouseEnter={() => setHover(true)}
+                    onMouseLeave={() => setHover(false)}
+                >
+                    <div className="card-body d-flex justify-content-between align-items-center">
+                        <div>
+                            <div className="text-muted small text-uppercase fw-semibold">{titulo}</div>
+                            <div className="h2 fw-bold mb-0">
+                                <ContadorAnimado valorFinal={valor} />
+                            </div>
+                        </div>
+                        <span className="badge bg-light text-dark border">{legenda}</span>
+                    </div>
+                </div>
+            </div>
+        );
+    }
+
+    function PainelResumo({ totalClientes, totalPlanos }) {
+        return (
+            <div className="row g-3">
+                <CardResumo
+                    titulo="Clientes Exibidos"
+                    valor={totalClientes}
+                    corBorda="border-primary"
+                    legenda="Atualizado"
+                />
+                <CardResumo
+                    titulo="Planos Disponíveis"
+                    valor={totalPlanos}
+                    corBorda="border-success"
+                    legenda="Catálogo"
+                />
+            </div>
+        );
+    }
+
+    const container = document.getElementById('resumo-clientes-react');
+    if (container) {
+        const totalClientes = Number(container.dataset.totalClientes || 0);
+        const totalPlanos = Number(container.dataset.totalPlanos || 0);
+
+        const root = ReactDOM.createRoot(container);
+        root.render(
+            <PainelResumo
+                totalClientes={totalClientes}
+                totalPlanos={totalPlanos}
+            />
+        );
+    }
+</script>
 {% endblock %}
