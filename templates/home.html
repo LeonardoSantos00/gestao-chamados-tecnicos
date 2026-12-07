@@ -1,0 +1,142 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2 class="mb-0"> Dashboard</h2>
+    <a href="{% url 'chamados:chamado_create' %}" class="btn btn-primary">
+        + Abrir Novo Chamado
+    </a>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-12 col-sm-6 col-xl-3">
+    <div class="card border-0 border-start border-primary border-4 shadow-sm h-100">
+      <div class="card-body">
+        <h6 class="text-muted text-uppercase fw-semibold mb-2">Total de Chamados</h6>
+        <p class="fs-2 fw-bold text-dark mb-0">{{ total_chamados }}</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-12 col-sm-6 col-xl-3">
+    <div class="card border-0 border-start border-danger border-4 shadow-sm h-100">
+      <div class="card-body">
+        <h6 class="text-muted text-uppercase fw-semibold mb-2">Abertos</h6>
+        <p class="fs-2 fw-bold text-danger mb-0">{{ chamados_abertos }}</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-12 col-sm-6 col-xl-3">
+    <div class="card border-0 border-start border-warning border-4 shadow-sm h-100">
+      <div class="card-body">
+        <h6 class="text-muted text-uppercase fw-semibold mb-2">Em Andamento</h6>
+        <p class="fs-2 fw-bold text-warning mb-0">{{ chamados_andamento }}</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-12 col-sm-6 col-xl-3">
+    <div class="card border-0 border-start border-success border-4 shadow-sm h-100">
+      <div class="card-body">
+        <h6 class="text-muted text-uppercase fw-semibold mb-2">Concluídos</h6>
+        <p class="fs-2 fw-bold text-success mb-0">{{ chamados_concluidos }}</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-3">
+  <div class="col-12 col-md-4">
+    <div class="card border-0 border-start border-primary border-4 shadow-sm h-100">
+      <div class="card-body d-flex justify-content-between align-items-center">
+        <div>
+          <h6 class="text-muted text-uppercase fw-semibold mb-1">Clientes</h6>
+          <h3 class="fs-2 fw-bold text-dark mb-0">{{ total_clientes }}</h3>
+        </div>
+        <a href="{% url 'chamados:clientes' %}" class="btn btn-sm btn-outline-primary">Ver todos</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-12 col-md-4">
+    <div class="card border-0 border-start border-info border-4 shadow-sm h-100">
+      <div class="card-body d-flex justify-content-between align-items-center">
+        <div>
+          <h6 class="text-muted text-uppercase fw-semibold mb-1">Equipamentos</h6>
+          <h3 class="fs-2 fw-bold text-dark mb-0">{{ total_equipamentos }}</h3>
+        </div>
+        <a href="{% url 'chamados:equipamento_list' %}" class="btn btn-sm btn-outline-info">Ver todos</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-12 col-md-4">
+    <div class="card border-0 border-start border-secondary border-4 shadow-sm h-100">
+      <div class="card-body d-flex justify-content-between align-items-center">
+        <div>
+          <h6 class="text-muted text-uppercase fw-semibold mb-1">Técnicos</h6>
+          <h3 class="fs-2 fw-bold text-dark mb-0">{{ total_tecnicos }}</h3>
+        </div>
+        <a href="{% url 'chamados:tecnico_list' %}" class="btn btn-sm btn-outline-secondary">Ver todos</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="card border-0 shadow-sm mt-4">
+  <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+    <h5 class="mb-0 fw-bold text-dark">Últimos Chamados Abertos</h5>
+    <a href="{% url 'chamados:chamado_list' %}" class="btn btn-sm btn-outline-primary">Ver todos</a>
+  </div>
+  
+  <div class="card-body p-0">
+    <div class="table-responsive">
+      <table class="table table-hover align-middle mb-0">
+        <thead class="table-light">
+          <tr>
+            <th class="ps-3">Protocolo</th>
+            <th>Cliente</th>
+            <th>Problema</th>
+            <th>Prioridade</th>
+            <th>Status</th>
+            <th>Abertura</th>
+            <th class="text-end pe-3"></th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for chamado in ultimos_chamados %}
+          <tr>
+            <td class="ps-3"><strong>#{{ chamado.protocolo }}</strong></td>
+            <td>{{ chamado.cliente.nome }}</td>
+            <td>{{ chamado.tipo_problema }}</td>
+            <td>
+              <span class="badge bg-secondary-subtle text-secondary border border-secondary-subtle">
+                {{ chamado.get_prioridade_display }}
+              </span>
+            </td>
+            <td>
+              <span class="badge bg-primary-subtle text-primary border border-primary-subtle">
+                {{ chamado.get_status_display }}
+              </span>
+            </td>
+            <td class="text-muted small">{{ chamado.data_abertura|date:"d/m/Y H:i" }}</td>
+            <td class="text-end pe-3">
+              <a href="{% url 'chamados:chamado_detail' chamado.id %}" class="btn btn-sm btn-light border">
+                Detalhes
+              </a>
+            </td>
+          </tr>
+          {% empty %}
+          <tr>
+            <td colspan="7" class="text-center py-4 text-muted">
+              Nenhum chamado registrado até o momento.
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}
