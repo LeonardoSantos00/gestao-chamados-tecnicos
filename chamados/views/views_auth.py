@@ -18,7 +18,7 @@ def login_view(request):
 
         if user is not None:
             login(request, user)
-            messages.success(request, f'Bem-vindo, {user.username}!')
+            messages.success(request, f'Bem-vindo, {user.first_name or user.username}!')
             return redirect(next_url or 'chamados:home')
         else:
             messages.error(request, 'Usuário ou senha inválidos.')
