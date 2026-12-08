@@ -54,9 +54,54 @@
         {% endblock %}
     </div>
 
-    <footer class="footer mt-auto py-3 bg-white border-top text-center text-muted small">
-        <div class="container" pb-5>
-            <span>&copy; Trabalho Final LPW I</span>
+    <footer class="bg-dark text-light mt-auto pt-4 pb-3 shadow-sm">
+        <div class="container">
+            <div class="row gy-4">
+                <div class="col-12 col-md-3">
+                    <h5 class="fw-bold text-white">Gestão de Chamados</h5>
+                    <p class="text-white-50 small mb-0">Seu sistema de gestão de chamados.</p>
+                </div>
+
+                <div class="col-6 col-md-3">
+                    <h5 class="fw-bold text-white">Menu</h5>
+                    <ul class="list-unstyled small mb-0">
+                        <li class="mb-1">
+                            <a href="{% url 'chamados:planos' %}" class="link-light link-opacity-75 link-opacity-100-hover text-decoration-none">Planos</a>
+                        </li>
+                        <li class="mb-1">
+                            <a href="{% url 'chamados:clientes' %}" class="link-light link-opacity-75 link-opacity-100-hover text-decoration-none">Clientes</a>
+                        </li>
+                        <li class="mb-1">
+                            <a href="#" class="link-light link-opacity-75 link-opacity-100-hover text-decoration-none">Equipamentos</a>
+                        </li>
+                        <li class="mb-1">
+                            <a href="#" class="link-light link-opacity-75 link-opacity-100-hover text-decoration-none">Técnicos</a>
+                        </li>
+                        <li>
+                            <a href="#" class="link-light link-opacity-75 link-opacity-100-hover text-decoration-none">Chamados</a>
+                        </li>
+                    </ul>
+                </div>
+
+                <div class="col-6 col-md-3">
+                    <h5 class="fw-bold text-white">Contato</h5>
+                    <p class="text-white-50 small mb-1">(77) 99223-5678</p>
+                    <p class="text-white-50 small mb-1">(77) 4113-5226</p>
+                    <p class="text-white-50 small mb-0">contato@gestaochamados.com</p>
+                </div>
+
+                <div class="col-12 col-md-3">
+                    <h5 class="fw-bold text-white">Endereço</h5>
+                    <p class="text-white-50 small mb-1">Rua João Texeira, 123</p>
+                    <p class="text-white-50 small mb-0">Guanambi - BA</p>
+                </div>
+            </div>
+
+            <hr class="border-secondary my-3">
+
+            <div class="text-center text-white-50 small">
+                &copy; Gestão de Chamados — Trabalho Final LPW I
+            </div>
         </div>
     </footer>
 
